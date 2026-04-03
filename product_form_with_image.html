@@ -1,0 +1,91 @@
+<!-- Product Add/Edit Form with Image Upload -->
+<form method="POST" enctype="multipart/form-data">
+    <div class="row">
+        <div class="col-md-6">
+            <label class="form-label">Product Name</label>
+            <input type="text" class="form-control" name="name" required>
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label">Barcode</label>
+            <input type="text" class="form-control" name="barcode" required>
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label">Price</label>
+            <input type="number" class="form-control" name="price" step="0.01" required>
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label">Product Image</label>
+            <input type="file" class="form-control" name="product_image" accept="image/*" onchange="previewImage(event)">
+            <small class="text-muted">JPG, PNG, GIF (Max 2MB)</small>
+            
+            <!-- Image Preview -->
+            <div id="imagePreview" class="mt-2"></div>
+            
+            <!-- Current Image (for edit) -->
+            <?php if ($action === 'edit' && $product['image_url']): ?>
+                <div class="mt-2">
+                    <small class="text-muted">Current image:</small><br>
+                    <img src="uploads/<?php echo htmlspecialchars($product['image_url']); ?>" 
+                         class="img-thumbnail" style="max-width: 100px; height: auto;" alt="Current product">
+                </div>
+            <?php endif; ?>
+        </div>
+        
+        <div class="col-12">
+            <button type="submit" name="<?php echo $action === 'edit' ? 'edit_product' : 'add_product'; ?>" class="btn btn-primary">
+                <?php echo $action === 'edit' ? 'Update Product' : 'Add Product'; ?>
+            </button>
+        </div>
+    </div>
+</form>
+
+<!-- JavaScript for Image Preview -->
+<script>
+function previewImage(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById('imagePreview');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `
+                <img src="${e.target.result}" class="img-thumbnail" style="max-width: 200px; height: auto;" alt="Preview">
+                <br>
+                <small class="text-muted">Preview: ${file.name}</small>
+            `;
+        };
+        reader.readAsDataURL(file);
+    } else {
+        preview.innerHTML = '';
+    }
+}
+</script>
+
+<!-- Display Products with Images -->
+<div class="row">
+    <?php foreach ($products as $product): ?>
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-img-top" style="height: 200px; display: flex; align-items: center; justify-content: center; background: #f8f9fa;">
+                <?php if ($product['image_url']): ?>
+                    <img src="uploads/<?php echo htmlspecialchars($product['image_url']); ?>" 
+                         class="img-fluid" style="max-height: 100%; max-width: 100%;" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                <?php else: ?>
+                    <i class="fas fa-box fa-3x text-muted"></i>
+                <?php endif; ?>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title"><?php echo htmlspecialchars($product['name']); ?></h5>
+                <p class="card-text">
+                    <strong>Barcode:</strong> <?php echo htmlspecialchars($product['barcode']); ?><br>
+                    <strong>Price:</strong> ₱<?php echo number_format($product['price'], 2); ?>
+                </p>
+                <a href="edit_product.php?id=<?php echo $product['id']; ?>" class="btn btn-sm btn-primary">Edit</a>
+            </div>
+        </div>
+    </div>
+    <?php endforeach; ?>
+</div>
